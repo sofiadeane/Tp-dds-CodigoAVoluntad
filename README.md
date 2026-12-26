@@ -1,5 +1,20 @@
 # TP Desarrollo De Software "Código a Voluntad"
 
+> **Este repo es un fork de un trabajo en equipo.** El proyecto lo hicimos entre cinco personas para la materia Desarrollo de Software (UTN FRBA, 2026) y el original es [FMartineezz/Tp-dds-CodigoAVoluntad](https://github.com/FMartineezz/Tp-dds-CodigoAVoluntad). Acá se conserva el historial completo, con la autoría de cada commit. Lo que agrega este fork es la verificación automática de las pruebas en GitHub.
+
+## Cómo correr las pruebas
+
+Hace falta [Node.js](https://nodejs.org/) 22 (es la versión que usa la verificación automática). No hace falta instalar MongoDB ni Keycloak, ni crear un `.env`. Desde la raíz del repo:
+
+```bash
+npm ci                   # instala las versiones exactas de package-lock.json
+npm run lint             # revisa el código sin ejecutarlo
+npm run test:backend     # pruebas del backend (Jest); la primera vez descarga MongoDB
+npm run test:frontend    # pruebas del front (Vitest)
+```
+
+GitHub corre estos mismos comandos en cada push y pull request, con el lint, el backend y el frontend en paralelo (`.github/workflows/tests.yml`). El resultado se ve en la pestaña **Actions**. Qué prueba cada grupo está explicado en [Tests](#tests).
+
 ## Contexto del Proyecto
 
 **Código a Voluntad** es una plataforma open-source que tiene como finalidad funcionar como un puente solidario y tecnológico entre dos actores clave:

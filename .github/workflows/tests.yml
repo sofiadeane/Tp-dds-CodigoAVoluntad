@@ -1,0 +1,55 @@
+# Verificación automática: en cada push y pull request, GitHub revisa el código y corre las pruebas.
+#
+# Los tres trabajos (jobs) arrancan a la vez, cada uno en una máquina nueva y vacía. Por eso los
+# tres repiten los mismos pasos: bajar el código, instalar Node e instalar las dependencias.
+# Si uno falla, los otros terminan igual y se ve todo lo que hay para corregir.
+name: Tests
+
+on: [push, pull_request]
+
+# Mínimo permiso posible: el workflow solo lee el código, no puede modificar el repo.
+permissions:
+  contents: read
+
+env:
+  # mongodb-memory-server descarga MongoDB al instalarse. Con esto no lo hace en los tres jobs:
+  # lo descarga solo el backend, cuando arranca sus pruebas.
+  MONGOMS_DISABLE_POSTINSTALL: 1
+
+jobs:
+  lint:
+    # Versión fija y no "ubuntu-latest": MongoDB publica un binario para cada versión de Ubuntu.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm # guarda lo descargado por npm para que la próxima corrida sea más rápida
+      - run: npm ci # instala las versiones exactas de package-lock.json
+      - run: npm run lint
+
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:backend
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:frontend
