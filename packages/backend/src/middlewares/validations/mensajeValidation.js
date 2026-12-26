@@ -1,6 +1,7 @@
 import { z as zod } from "zod";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { AppError } from "../../errors/appError.js";
+import { faltaOTipo } from "../../utils/erroresZod.js";
 
 const mensajeSchema = zod.object({
   // zod.any().refine(...) → "requerido" va adentro del refine porque zod.any() acepta undefined
@@ -14,10 +15,7 @@ const mensajeSchema = zod.object({
     message: "MENSAJE_PROYECTO_REQUERIDO",
   }),
   texto: zod
-    .string({
-      required_error: "MENSAJE_TEXTO_REQUERIDO",
-      invalid_type_error: "MENSAJE_TEXTO_FORMATO",
-    })
+    .string({ error: faltaOTipo("MENSAJE_TEXTO_REQUERIDO", "MENSAJE_TEXTO_FORMATO") })
     .min(1, "MENSAJE_TEXTO_REQUERIDO"),
 });
 

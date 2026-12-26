@@ -154,6 +154,11 @@ describe("POST /proyectos", () => {
     ["colectivo no texto", { colectivo: 12 }, ErrorCatalog.PROYECTO_COLECTIVO_FORMATO],
     ["urlSistema inválida", { urlSistema: "huerta" }, ErrorCatalog.PROYECTO_URL_SISTEMA_INVALIDA],
     [
+      "urlSistema que no es http",
+      { urlSistema: "javascript:alert(1)" },
+      ErrorCatalog.PROYECTO_URL_SISTEMA_INVALIDA,
+    ],
+    [
       "urlDonaciones inválida",
       { urlDonaciones: "ftp://x.org" },
       ErrorCatalog.PROYECTO_URL_DONACIONES_INVALIDA,

@@ -6,12 +6,12 @@ import { LIMITE_MAXIMO, LIMITE_POR_DEFECTO } from "../../utils/paginacion.js";
 // ?pagina=N&limite=M en la query string hace que lleguen esos params como texto, por eso el coerce para castearlos a numero
 const paginacionSchema = zod.object({
   pagina: zod.coerce
-    .number({ invalid_type_error: "PAGINACION_PAGINA_INVALIDA" })
+    .number({ error: "PAGINACION_PAGINA_INVALIDA" })
     .int("PAGINACION_PAGINA_INVALIDA")
     .min(1, "PAGINACION_PAGINA_INVALIDA")
     .default(1),
   limite: zod.coerce
-    .number({ invalid_type_error: "PAGINACION_LIMITE_INVALIDO" })
+    .number({ error: "PAGINACION_LIMITE_INVALIDO" })
     .int("PAGINACION_LIMITE_INVALIDO")
     .min(1, "PAGINACION_LIMITE_INVALIDO")
     .max(LIMITE_MAXIMO, "PAGINACION_LIMITE_INVALIDO")

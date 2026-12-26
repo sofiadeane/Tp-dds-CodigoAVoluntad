@@ -85,6 +85,11 @@ describe("POST /proyectos/:id/logros", () => {
     ["porcentaje mayor a 100", { porcentaje: 101 }, ErrorCatalog.LOGRO_PORCENTAJE_INVALIDO],
     ["porcentaje como texto", { porcentaje: "50" }, ErrorCatalog.LOGRO_PORCENTAJE_INVALIDO],
     ["url inválida", { urlCodigoFuente: "github" }, ErrorCatalog.LOGRO_URL_INVALIDA],
+    [
+      "url que no es http",
+      { urlCodigoFuente: "javascript:alert(1)" },
+      ErrorCatalog.LOGRO_URL_INVALIDA,
+    ],
     ["sin url", { urlCodigoFuente: undefined }, ErrorCatalog.LOGRO_URL_INVALIDA],
   ])("responde 400 %s", async (_caso, cambios, error) => {
     // Ejecución

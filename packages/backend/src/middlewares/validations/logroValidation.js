@@ -1,31 +1,24 @@
 import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
+import { esUrlValida } from "../../models/redSocial.js";
 
 import { z } from "zod";
 
 export const logroSchema = z.object({
   descripcion: z
-    .string({
-      required_error: "LOGRO_DESCRIPCION_INVALIDA",
-      invalid_type_error: "LOGRO_DESCRIPCION_INVALIDA",
-    })
+    .string({ error: "LOGRO_DESCRIPCION_INVALIDA" })
     .trim()
     .min(1, "LOGRO_DESCRIPCION_INVALIDA"),
 
   porcentaje: z
-    .number({
-      required_error: "LOGRO_PORCENTAJE_INVALIDO",
-      invalid_type_error: "LOGRO_PORCENTAJE_INVALIDO",
-    })
+    .number({ error: "LOGRO_PORCENTAJE_INVALIDO" })
     .gt(0, "LOGRO_PORCENTAJE_INVALIDO")
     .max(100, "LOGRO_PORCENTAJE_INVALIDO"),
 
   urlCodigoFuente: z
-    .string({
-      required_error: "LOGRO_URL_INVALIDA",
-      invalid_type_error: "LOGRO_URL_INVALIDA",
-    })
-    .url("LOGRO_URL_INVALIDA"),
+    .string({ error: "LOGRO_URL_INVALIDA" })
+    // esUrlValida y no .url(): zod usa URL.canParse, que en Node 22 llega a rechazar dominios con ñ
+    .refine(esUrlValida, "LOGRO_URL_INVALIDA"),
 });
 
 // PATCH: todos los campos son opcionales, pero los que vengan se validan igual

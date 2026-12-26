@@ -15,25 +15,21 @@ const opcional = (schema) => zod.preprocess(vacioComoAusente, schema.optional())
 
 const busqueda = opcional(
   zod
-    .string({ invalid_type_error: "FILTRO_BUSQUEDA_INVALIDA" })
+    .string({ error: "FILTRO_BUSQUEDA_INVALIDA" })
     .trim()
     .max(LARGO_MAXIMO_BUSQUEDA, "FILTRO_BUSQUEDA_INVALIDA"),
 );
 
-const habilidad = opcional(zod.string({ invalid_type_error: "FILTRO_HABILIDAD_INVALIDA" }));
+const habilidad = opcional(zod.string({ error: "FILTRO_HABILIDAD_INVALIDA" }));
 
 const filtrosDeProyectosSchema = zod.object({
   busqueda,
   habilidad,
   estado: opcional(
-    zod.enum(Object.values(EstadoDeProyecto), {
-      errorMap: () => ({ message: "FILTRO_ESTADO_PROYECTO_INVALIDO" }),
-    }),
+    zod.enum(Object.values(EstadoDeProyecto), { error: "FILTRO_ESTADO_PROYECTO_INVALIDO" }),
   ),
   modalidad: opcional(
-    zod.enum(Object.values(ModalidadColaboracion), {
-      errorMap: () => ({ message: "FILTRO_MODALIDAD_INVALIDA" }),
-    }),
+    zod.enum(Object.values(ModalidadColaboracion), { error: "FILTRO_MODALIDAD_INVALIDA" }),
   ),
 });
 
@@ -43,9 +39,7 @@ const filtrosDeColaboradorasSchema = zod.object({
   // En la query todo llega como texto: "true" / "false" se pasan a booleano
   aceptaMensajes: opcional(
     zod
-      .enum(["true", "false"], {
-        errorMap: () => ({ message: "FILTRO_ACEPTA_MENSAJES_INVALIDO" }),
-      })
+      .enum(["true", "false"], { error: "FILTRO_ACEPTA_MENSAJES_INVALIDO" })
       .transform((valor) => valor === "true"),
   ),
 });

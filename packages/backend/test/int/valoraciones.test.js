@@ -136,10 +136,7 @@ describe("Valoraciones (HTTP)", () => {
       expect(respuesta.body.code).toBe(error.code);
     });
 
-    // BUG: `puntaje` usa zod.number sin required_error; si falta, el mensaje de zod ("Required")
-    // no existe en el ErrorCatalog, AppError recibe undefined y la API responde 500 en vez de
-    // 400 VALORACION_PUNTAJE_REQUERIDO.
-    test.failing("responde 400 si falta el puntaje", async () => {
+    test("responde 400 si falta el puntaje", async () => {
       const { e, colaboracionId } = await colaboracionDadaDeBaja();
 
       const respuesta = await valorar(e.persona, { colaboracionId });

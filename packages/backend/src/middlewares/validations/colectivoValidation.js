@@ -3,32 +3,21 @@ import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { UBICACION_VALIDA, TipoColectivo } from "../../models/colectivo.js";
 import { redesSocialesArraySchema } from "./redSocialValidation.js";
+import { faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
 
 export const colectivoSchema = zod.object({
   nombre: zod
-    .string({
-      required_error: "COLECTIVO_NOMBRE_REQUERIDO",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("COLECTIVO_NOMBRE_REQUERIDO", "ARGUMENTO_INVALIDO") })
     .min(1, "COLECTIVO_NOMBRE_REQUERIDO"),
   descripcion: zod
-    .string({
-      required_error: "COLECTIVO_DESCRIPCION_REQUERIDA",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("COLECTIVO_DESCRIPCION_REQUERIDA", "ARGUMENTO_INVALIDO") })
     .min(1, "COLECTIVO_DESCRIPCION_REQUERIDA"),
-  tipoDeColectivo: zod.nativeEnum(TipoColectivo, {
-    errorMap: (issue) => ({
-      message:
-        issue.code === "invalid_type" ? "COLECTIVO_TIPO_REQUERIDO" : "COLECTIVO_TIPO_INVALIDO",
-    }),
+  tipoDeColectivo: zod.enum(TipoColectivo, {
+    error: faltaOValor("COLECTIVO_TIPO_REQUERIDO", "COLECTIVO_TIPO_INVALIDO"),
   }),
   // Obligatoria al crear (la base la exige) y siempre uno de los valores de UBICACION_VALIDA
   ubicacion: zod
-    .string({
-      required_error: "COLECTIVO_UBICACION_INVALIDA",
-      invalid_type_error: "COLECTIVO_UBICACION_INVALIDA",
-    })
+    .string({ error: "COLECTIVO_UBICACION_INVALIDA" })
     .refine((ubicacion) => UBICACION_VALIDA.has(ubicacion), "COLECTIVO_UBICACION_INVALIDA"),
   proyectos: zod.array(zod.string()).optional(),
   redesSociales: redesSocialesArraySchema.optional(),

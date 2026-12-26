@@ -2,9 +2,10 @@ import { z as zod } from "zod";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { AppError } from "../../errors/appError.js";
 import { EstadoPostulacion } from "../../models/postulacion.js";
+import { faltaOValor } from "../../utils/erroresZod.js";
 
 const postulacionSchema = zod.object({
-  anonima: zod.boolean({ invalid_type_error: "POSTULACION_ANONIMA_FORMATO" }).optional(),
+  anonima: zod.boolean({ error: "POSTULACION_ANONIMA_FORMATO" }).optional(),
 });
 
 /**
@@ -30,12 +31,7 @@ const resolucionPostulacionSchema = zod.object({
   estado: zod.preprocess(
     (valor) => (typeof valor === "string" ? valor.toLowerCase() : valor),
     zod.enum([EstadoPostulacion.ACEPTADA, EstadoPostulacion.RECHAZADA], {
-      errorMap: (issue) => ({
-        message:
-          issue.code === "invalid_type"
-            ? "POSTULACION_ESTADO_REQUERIDO"
-            : "POSTULACION_ESTADO_INVALIDO",
-      }),
+      error: faltaOValor("POSTULACION_ESTADO_REQUERIDO", "POSTULACION_ESTADO_INVALIDO"),
     }),
   ),
 });

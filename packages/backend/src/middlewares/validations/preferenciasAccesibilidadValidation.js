@@ -5,8 +5,7 @@ import { OpcionAccesibilidad } from "../../models/preferenciasAccesibilidad.js";
 
 export const preferenciasAccesibilidadSchema = zod.object({
   opciones: zod.array(zod.enum(Object.values(OpcionAccesibilidad)), {
-    required_error: "PREFERENCIAS_OPCIONES_REQUERIDAS",
-    invalid_type_error: "PREFERENCIAS_OPCIONES_REQUERIDAS",
+    error: "PREFERENCIAS_OPCIONES_REQUERIDAS",
   }),
 });
 

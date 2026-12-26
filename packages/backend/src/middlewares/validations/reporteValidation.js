@@ -2,6 +2,7 @@ import { z as zod } from "zod";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { AppError } from "../../errors/appError.js";
 import { TipoReporte } from "../../models/reporte.js";
+import { faltaOTipo } from "../../utils/erroresZod.js";
 
 /** Largo máximo de la descripción (alcanza para contar qué pasó, sin pegar un log entero). */
 export const LARGO_MAXIMO_DESCRIPCION_REPORTE = 2000;
@@ -11,29 +12,20 @@ const vacioComoAusente = (valor) =>
   typeof valor === "string" && valor.trim() === "" ? undefined : valor;
 
 const reporteSchema = zod.object({
-  tipo: zod.enum(Object.values(TipoReporte), {
-    errorMap: () => ({ message: "REPORTE_TIPO_INVALIDO" }),
-  }),
+  tipo: zod.enum(Object.values(TipoReporte), { error: "REPORTE_TIPO_INVALIDO" }),
   descripcion: zod
-    .string({
-      required_error: "REPORTE_DESCRIPCION_REQUERIDA",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("REPORTE_DESCRIPCION_REQUERIDA", "ARGUMENTO_INVALIDO") })
     .trim()
     .min(1, "REPORTE_DESCRIPCION_REQUERIDA")
     .max(LARGO_MAXIMO_DESCRIPCION_REPORTE, "REPORTE_DESCRIPCION_MUY_LARGA"),
   pantalla: zod.preprocess(
     vacioComoAusente,
-    zod
-      .string({ invalid_type_error: "ARGUMENTO_INVALIDO" })
-      .trim()
-      .max(300, "ARGUMENTO_INVALIDO")
-      .optional(),
+    zod.string({ error: "ARGUMENTO_INVALIDO" }).trim().max(300, "ARGUMENTO_INVALIDO").optional(),
   ),
   correo: zod.preprocess(
     vacioComoAusente,
     zod
-      .string({ invalid_type_error: "REPORTE_CORREO_INVALIDO" })
+      .string({ error: "REPORTE_CORREO_INVALIDO" })
       .trim()
       .email("REPORTE_CORREO_INVALIDO")
       .optional(),

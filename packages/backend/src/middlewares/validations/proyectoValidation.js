@@ -2,49 +2,36 @@ import { z as zod } from "zod";
 import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { TipoCompromiso, ModalidadColaboracion } from "../../models/proyecto.js";
+import { esUrlValida } from "../../models/redSocial.js";
+import { faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
 
 // NUEVO: lo que antes estaba en validarPerfilData, ahora como schema de un perfil
 export const perfilSchema = zod.object({
   descripcion: zod
-    .string({
-      required_error: "PERFIL_DESCRIPCION_REQUERIDO",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("PERFIL_DESCRIPCION_REQUERIDO", "ARGUMENTO_INVALIDO") })
     .min(1, "PERFIL_DESCRIPCION_REQUERIDO"),
   habilidadesRequeridas: zod
-    .array(zod.string({ invalid_type_error: "PERFIL_HABILIDADES_REQUERIDAS_FORMATO" }), {
-      required_error: "PERFIL_HABILIDADES_REQUERIDAS",
-      invalid_type_error: "PERFIL_HABILIDADES_REQUERIDAS_FORMATO",
+    .array(zod.string({ error: "PERFIL_HABILIDADES_REQUERIDAS_FORMATO" }), {
+      error: faltaOTipo("PERFIL_HABILIDADES_REQUERIDAS", "PERFIL_HABILIDADES_REQUERIDAS_FORMATO"),
     })
     .min(1, "PERFIL_HABILIDADES_REQUERIDAS"),
   habilidadesOpcionales: zod
-    .array(zod.string({ invalid_type_error: "PERFIL_HABILIDADES_OPCIONALES_FORMATO" }), {
-      invalid_type_error: "PERFIL_HABILIDADES_OPCIONALES_FORMATO",
+    .array(zod.string({ error: "PERFIL_HABILIDADES_OPCIONALES_FORMATO" }), {
+      error: "PERFIL_HABILIDADES_OPCIONALES_FORMATO",
     })
-    .default([]),
-  horas: zod.number({
-    required_error: "PERFIL_HORAS_REQUERIDAS",
-    invalid_type_error: "ARGUMENTO_INVALIDO",
+    .optional(),
+  horas: zod.number({ error: faltaOTipo("PERFIL_HORAS_REQUERIDAS", "ARGUMENTO_INVALIDO") }),
+  tipoDeCompromiso: zod.enum(TipoCompromiso, {
+    error: faltaOValor("PERFIL_TIPO_COMPROMISO_REQUERIDO", "PERFIL_TIPO_COMPROMISO_FORMATO"),
   }),
-  tipoDeCompromiso: zod.nativeEnum(TipoCompromiso, {
-    errorMap: (issue) => ({
-      message:
-        issue.code === "invalid_type"
-          ? "PERFIL_TIPO_COMPROMISO_REQUERIDO"
-          : "PERFIL_TIPO_COMPROMISO_FORMATO",
-    }),
+  modalidadDeColaboracion: zod.enum(ModalidadColaboracion, {
+    error: faltaOValor("PERFIL_MODALIDAD_REQUERIDA", "PERFIL_MODALIDAD_FORMATO"),
   }),
-  modalidadDeColaboracion: zod.nativeEnum(ModalidadColaboracion, {
-    errorMap: (issue) => ({
-      message:
-        issue.code === "invalid_type" ? "PERFIL_MODALIDAD_REQUERIDA" : "PERFIL_MODALIDAD_FORMATO",
-    }),
-  }),
-  cantidadMaxima: zod.number({ invalid_type_error: "ARGUMENTO_INVALIDO" }).optional(),
+  cantidadMaxima: zod.number({ error: "ARGUMENTO_INVALIDO" }).optional(),
 });
 
 export const urlDonacionesSchema = zod
-  .string({ invalid_type_error: "PROYECTO_URL_DONACIONES_INVALIDA" })
+  .string({ error: "PROYECTO_URL_DONACIONES_INVALIDA" })
   .nullable()
   .optional()
   .refine(
@@ -62,50 +49,36 @@ export const urlDonacionesSchema = zod
 
 const proyectoSchema = zod.object({
   titulo: zod
-    .string({
-      required_error: "PROYECTO_TITULO_REQUERIDO",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("PROYECTO_TITULO_REQUERIDO", "ARGUMENTO_INVALIDO") })
     .min(1, "PROYECTO_TITULO_REQUERIDO"),
   descripcion: zod
-    .string({
-      required_error: "PROYECTO_DESCRIPCION_REQUERIDA",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("PROYECTO_DESCRIPCION_REQUERIDA", "ARGUMENTO_INVALIDO") })
     .min(1, "PROYECTO_DESCRIPCION_REQUERIDA"),
   // NUEVO: array de perfiles, con al menos uno
   perfiles: zod
-    .array(perfilSchema, {
-      required_error: "PROYECTO_PERFILES_REQUERIDOS",
-      invalid_type_error: "PROYECTO_PERFILES_REQUERIDOS",
-    })
+    .array(perfilSchema, { error: "PROYECTO_PERFILES_REQUERIDOS" })
     .min(1, "PROYECTO_PERFILES_REQUERIDOS"),
   colectivo: zod.string({
-    required_error: "PROYECTO_COLECTIVO_REQUERIDO",
-    invalid_type_error: "PROYECTO_COLECTIVO_FORMATO",
+    error: faltaOTipo("PROYECTO_COLECTIVO_REQUERIDO", "PROYECTO_COLECTIVO_FORMATO"),
   }),
   urlSistema: zod
-    .string({
-      required_error: "PROYECTO_URL_SISTEMA_INVALIDA",
-      invalid_type_error: "PROYECTO_URL_SISTEMA_INVALIDA",
-    })
-    .url("PROYECTO_URL_SISTEMA_INVALIDA"),
+    .string({ error: "PROYECTO_URL_SISTEMA_INVALIDA" })
+    // esUrlValida y no .url(): zod usa URL.canParse, que en Node 22 llega a rechazar dominios con ñ
+    .refine(esUrlValida, "PROYECTO_URL_SISTEMA_INVALIDA"),
   fechaCierre: zod.coerce.date().optional(),
   fechaLimiteBusqueda: zod.coerce.date().optional(),
   urlDonaciones: urlDonacionesSchema,
 });
 
 export const proyectoActualizacionSchema = zod
-  .object({
-    finalizado: zod
-      .literal(true, {
-        errorMap: () => ({ message: "ARGUMENTO_INVALIDO" }),
-      })
-      .optional(),
-    fechaCierre: zod.coerce.date().nullable().optional(),
-    urlDonaciones: urlDonacionesSchema,
-  })
-  .strict({ message: "ARGUMENTO_INVALIDO" })
+  .strictObject(
+    {
+      finalizado: zod.literal(true, { error: "ARGUMENTO_INVALIDO" }).optional(),
+      fechaCierre: zod.coerce.date().nullable().optional(),
+      urlDonaciones: urlDonacionesSchema,
+    },
+    { error: "ARGUMENTO_INVALIDO" },
+  )
   .refine((datos) => Object.keys(datos).length > 0, {
     message: "ARGUMENTO_INVALIDO",
   });

@@ -2,13 +2,11 @@ import { z as zod } from "zod";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { AppError } from "../../errors/appError.js";
 import { EstadoDenuncia } from "../../models/denuncia.js";
+import { faltaOValor } from "../../utils/erroresZod.js";
 
 const denunciaSchema = zod.object({
   descripcion: zod
-    .string({
-      required_error: "DENUNCIA_DESCRIPCION_REQUERIDA",
-      invalid_type_error: "DENUNCIA_DESCRIPCION_REQUERIDA",
-    })
+    .string({ error: "DENUNCIA_DESCRIPCION_REQUERIDA" })
     .trim()
     .min(1, "DENUNCIA_DESCRIPCION_REQUERIDA"),
 });
@@ -43,12 +41,7 @@ const resolucionDenunciaSchema = zod.object({
         EstadoDenuncia.DESCARTADA,
       ],
       {
-        errorMap: (issue) => ({
-          message:
-            issue.code === "invalid_type"
-              ? "DENUNCIA_ESTADO_REQUERIDO"
-              : "DENUNCIA_ESTADO_INVALIDO",
-        }),
+        error: faltaOValor("DENUNCIA_ESTADO_REQUERIDO", "DENUNCIA_ESTADO_INVALIDO"),
       },
     ),
   ),

@@ -1,20 +1,15 @@
 import { z as zod } from "zod";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { AppError } from "../../errors/appError.js";
+import { faltaOTipo } from "../../utils/erroresZod.js";
 
 const habilidadSchema = zod.object({
-  // zod.tipoDeDatoQueDeberiaSer({ required_error: CodigoSiEsteCampoNoViaja, invalid_type_error: CodigoSiViajaPeroConOtroTipoDeDato }).min(longitudMinima, CodigoSiNoLlegaAEsaLongitud)
+  // zod.tipoDeDatoQueDeberiaSer({ error: faltaOTipo(CodigoSiEsteCampoNoViaja, CodigoSiViajaPeroConOtroTipoDeDato) }).min(longitudMinima, CodigoSiNoLlegaAEsaLongitud)
   titulo: zod
-    .string({
-      required_error: "HABILIDAD_TITULO_REQUERIDO",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("HABILIDAD_TITULO_REQUERIDO", "ARGUMENTO_INVALIDO") })
     .min(1, "HABILIDAD_TITULO_REQUERIDO"),
   descripcion: zod
-    .string({
-      required_error: "HABILIDAD_DESCRIPCION_REQUERIDA",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("HABILIDAD_DESCRIPCION_REQUERIDA", "ARGUMENTO_INVALIDO") })
     .min(1, "HABILIDAD_DESCRIPCION_REQUERIDA"),
 });
 

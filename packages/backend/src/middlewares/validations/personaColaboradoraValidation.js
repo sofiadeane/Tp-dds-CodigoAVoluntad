@@ -4,25 +4,20 @@ import { AppError } from "../../errors/appError.js";
 import { TipoMedioDeContacto } from "../../models/personaColaboradora.js";
 import { redesSocialesArraySchema } from "./redSocialValidation.js";
 import { esUrlValida } from "../../models/redSocial.js";
+import { faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
 
 const medioDeContactoSchema = zod
   .object({
     tipo: zod.preprocess(
       (valor) => (typeof valor === "string" ? valor.toLowerCase() : valor),
-      zod.nativeEnum(TipoMedioDeContacto, {
-        errorMap: (issue) => ({
-          message:
-            issue.code === "invalid_type"
-              ? "MEDIO_CONTACTO_TIPO_REQUERIDO"
-              : "MEDIO_CONTACTO_TIPO_INVALIDO",
-        }),
+      zod.enum(TipoMedioDeContacto, {
+        error: faltaOValor("MEDIO_CONTACTO_TIPO_REQUERIDO", "MEDIO_CONTACTO_TIPO_INVALIDO"),
       }),
     ),
 
     valor: zod
       .string({
-        required_error: "MEDIO_CONTACTO_VALOR_REQUERIDO",
-        invalid_type_error: "MEDIO_CONTACTO_VALOR_FORMATO",
+        error: faltaOTipo("MEDIO_CONTACTO_VALOR_REQUERIDO", "MEDIO_CONTACTO_VALOR_FORMATO"),
       })
       .min(1, "MEDIO_CONTACTO_VALOR_REQUERIDO"),
   })
@@ -38,34 +33,22 @@ const medioDeContactoSchema = zod
 
 export const colaboradoraSchema = zod.object({
   nombreFantasia: zod
-    .string({
-      required_error: "COLABORADORA_NOMBRE_FANTASIA_REQUERIDO",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("COLABORADORA_NOMBRE_FANTASIA_REQUERIDO", "ARGUMENTO_INVALIDO") })
     .min(1, "COLABORADORA_NOMBRE_FANTASIA_REQUERIDO"),
   git: zod
-    .string({
-      required_error: "COLABORADORA_GIT_REQUERIDO",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("COLABORADORA_GIT_REQUERIDO", "ARGUMENTO_INVALIDO") })
     .min(1, "COLABORADORA_GIT_REQUERIDO"),
   habilidades: zod
-    .array(zod.string({ invalid_type_error: "COLABORADORA_HABILIDADES_FORMATO" }), {
-      required_error: "COLABORADORA_HABILIDADES_REQUERIDAS",
-      invalid_type_error: "COLABORADORA_HABILIDADES_FORMATO",
+    .array(zod.string({ error: "COLABORADORA_HABILIDADES_FORMATO" }), {
+      error: faltaOTipo("COLABORADORA_HABILIDADES_REQUERIDAS", "COLABORADORA_HABILIDADES_FORMATO"),
     })
     .min(1, "COLABORADORA_HABILIDADES_REQUERIDAS"),
   presentacion: zod
-    .string({
-      required_error: "COLABORADORA_PRESENTACION_REQUERIDA",
-      invalid_type_error: "ARGUMENTO_INVALIDO",
-    })
+    .string({ error: faltaOTipo("COLABORADORA_PRESENTACION_REQUERIDA", "ARGUMENTO_INVALIDO") })
     .min(1, "COLABORADORA_PRESENTACION_REQUERIDA"),
-  contactos: zod
-    .array(medioDeContactoSchema, { invalid_type_error: "MEDIO_CONTACTO_FORMATO" })
-    .optional(),
+  contactos: zod.array(medioDeContactoSchema, { error: "MEDIO_CONTACTO_FORMATO" }).optional(),
   bloquearMensajeInterno: zod
-    .boolean({ invalid_type_error: "COLABORADORA_BLOQUEAR_MENSAJE_INTERNO_INVALIDO" })
+    .boolean({ error: "COLABORADORA_BLOQUEAR_MENSAJE_INTERNO_INVALIDO" })
     .optional(),
   nombre: zod.string().optional(),
   apellido: zod.string().optional(),
@@ -76,18 +59,18 @@ export const colaboradoraSchema = zod.object({
         zod.string().trim().min(1, "COLABORADORA_PRONOMBRES_FORMATO"),
         zod.array(zod.string().trim().min(1, "COLABORADORA_PRONOMBRES_FORMATO")),
       ],
-      { errorMap: () => ({ message: "COLABORADORA_PRONOMBRES_FORMATO" }) },
+      { error: "COLABORADORA_PRONOMBRES_FORMATO" },
     )
     .optional(),
   redesSociales: redesSocialesArraySchema.optional(),
   // null borra el dato (útil en el PATCH)
   foto: zod
-    .string({ invalid_type_error: "COLABORADORA_FOTO_INVALIDA" })
+    .string({ error: "COLABORADORA_FOTO_INVALIDA" })
     .refine(esUrlValida, "COLABORADORA_FOTO_INVALIDA")
     .nullable()
     .optional(),
   sitioWeb: zod
-    .string({ invalid_type_error: "COLABORADORA_SITIO_WEB_INVALIDO" })
+    .string({ error: "COLABORADORA_SITIO_WEB_INVALIDO" })
     .refine(esUrlValida, "COLABORADORA_SITIO_WEB_INVALIDO")
     .nullable()
     .optional(),
