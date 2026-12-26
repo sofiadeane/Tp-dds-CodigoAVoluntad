@@ -264,7 +264,7 @@ export default function PostulacionesOrg() {
         onCancel={() => setARechazar(null)}
         onConfirm={alConfirmarRechazo}
       >
-        <Text>La persona va a ver el estado "Rechazada".</Text>
+        <Text>La persona va a ver el estado &quot;Rechazada&quot;.</Text>
       </ConfirmDialog>
     </div>
   );

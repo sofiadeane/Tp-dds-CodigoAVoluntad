@@ -104,7 +104,7 @@ export function TagPicker({ label, value, options, onChange, hint, error, placeh
 
       {abierta && (
         <ul id={idLista} className={s.lista} role="listbox" aria-multiselectable="true" aria-label={label}>
-          {encontradas.length === 0 && <li className={s.vacia}>No hay opciones con "{busqueda}".</li>}
+          {encontradas.length === 0 && <li className={s.vacia}>No hay opciones con &quot;{busqueda}&quot;.</li>}
           {encontradas.map((opcion, posicion) => (
             <li
               key={opcion}

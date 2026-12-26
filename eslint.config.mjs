@@ -25,5 +25,12 @@ export default defineConfig([
     files: ["packages/frontend/src/**/*.{js,jsx,mjs,cjs}"],
     ...pluginReact.configs.flat.recommended,
     settings: { react: { version: "detect" } },
+    rules: {
+      ...pluginReact.configs.flat.recommended.rules,
+      // Desde React 17 no hace falta importar React para usar JSX: Vite lo resuelve solo.
+      "react/react-in-jsx-scope": "off",
+      // React 19 ignora propTypes, así que declararlas no validaría nada.
+      "react/prop-types": "off",
+    },
   },
 ]);
