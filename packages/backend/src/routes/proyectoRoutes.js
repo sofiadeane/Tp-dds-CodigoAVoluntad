@@ -10,8 +10,6 @@ import { verifyToken, exigirRol } from "../middlewares/auth.js";
 import { cargarCuenta } from "../container.js";
 import ErrorCatalog from "../errors/errorCatalog.js";
 
-const pathProyectos = "/proyectos";
-
 const soloOrg = [verifyToken, cargarCuenta, exigirRol("org")];
 
 /**

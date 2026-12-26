@@ -263,6 +263,7 @@ export class MensajeService {
    * @param {string} texto
    * @returns {Promise<void>}
    */
+  // eslint-disable-next-line no-unused-vars -- simulado: recibe lo mismo que recibiría el envío real
   async enviarSms(numero, texto) {
     console.log("Se envio el mensaje de texto");
   }
@@ -273,6 +274,7 @@ export class MensajeService {
    * @param {string} texto
    * @returns {Promise<void>}
    */
+  // eslint-disable-next-line no-unused-vars -- simulado: recibe lo mismo que recibiría el envío real
   async enviarWhatsapp(numero, texto) {
     console.log("Se envio el mensaje de wathsapp");
   }

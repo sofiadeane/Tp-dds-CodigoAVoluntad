@@ -275,6 +275,7 @@ export class PersonaColaboradoraService {
    * @returns {Omit<T, "contactos">}
    */
   ocultarContactos(personaColaboradora) {
+    // eslint-disable-next-line no-unused-vars -- se separa `contactos` justamente para no devolverlo
     const { contactos, ...resto } = personaColaboradora;
     return resto;
   }

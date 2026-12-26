@@ -4,8 +4,6 @@ import { habilidadController } from "../container.js";
 import { exigirIdsValidos } from "../middlewares/validations/idValidation.js";
 import ErrorCatalog from "../errors/errorCatalog.js";
 
-const pathHabilidades = "/habilidades";
-
 /**
  * Rutas de habilidades: alta, listado y consulta por id.
  * @returns {import("express").Router}

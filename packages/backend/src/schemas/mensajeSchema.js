@@ -1,6 +1,5 @@
 import mongoose from "mongoose";
 import { Mensaje } from "../models/mensaje.js";
-import { type } from "node:os";
 import { Emisor } from "../models/mensaje.js";
 
 export const mensajeSchema = new mongoose.Schema(

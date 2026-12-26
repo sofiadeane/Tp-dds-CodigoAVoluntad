@@ -13,7 +13,7 @@ export const limiter = rateLimit({
   },
   standardHeaders: true,
   legacyHeaders: false,
-  skip: (req, res) => {
+  skip: (req) => {
     const apiKey = req.header("x-api-key") || req.query.apiKey;
 
     // Sin MI_API_KEY configurada nadie se saltea el límite (antes undefined == undefined daba true)
