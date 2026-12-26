@@ -4,20 +4,21 @@ import { KID_DE_PRUEBA } from "../../setup/keycloakDePrueba.js";
 
 /**
  * Firma un token como lo haría Keycloak, con la clave del JWKS de prueba (globalSetup).
- * @param {{ keycloakId?: string, roles?: string[] }} datos
+ * @param {{ keycloakId?: string, roles?: string[], clavePrivada?: string }} datos
+ *   `clavePrivada` solo se pasa para falsificar un token: el resto queda igual al de Keycloak.
  * @returns {string}
  */
-export function tokenDe({ keycloakId = randomUUID(), roles = [] } = {}) {
-  return jwt.sign(
-    { sub: keycloakId, realm_access: { roles } },
-    process.env.KEYCLOAK_TEST_PRIVATE_KEY,
-    {
-      algorithm: "RS256",
-      keyid: KID_DE_PRUEBA,
-      issuer: process.env.KEYCLOAK_ISSUER,
-      expiresIn: "1h",
-    },
-  );
+export function tokenDe({
+  keycloakId = randomUUID(),
+  roles = [],
+  clavePrivada = process.env.KEYCLOAK_TEST_PRIVATE_KEY,
+} = {}) {
+  return jwt.sign({ sub: keycloakId, realm_access: { roles } }, clavePrivada, {
+    algorithm: "RS256",
+    keyid: KID_DE_PRUEBA,
+    issuer: process.env.KEYCLOAK_ISSUER,
+    expiresIn: "1h",
+  });
 }
 
 /**
