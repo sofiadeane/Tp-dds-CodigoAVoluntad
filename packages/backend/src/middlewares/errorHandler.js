@@ -3,7 +3,8 @@ import ErrorCatalog from "../errors/errorCatalog.js";
 
 /**
  * Middleware final de errores: un AppError se responde con su statusCode y `{ code, message }`;
- * cualquier otro error se loguea y se responde 500 con ERROR_INTERNO.
+ * un pedido que Express no pudo leer, con el 4xx que marcó Express; cualquier otro error se
+ * loguea y se responde 500 con ERROR_INTERNO.
  * @param {Error} error
  * @param {import("express").Request} req
  * @param {import("express").Response} res
@@ -16,6 +17,15 @@ const errorHandler = (error, req, res, next) => {
       code: error.code,
       message: error.message,
     });
+  }
+
+  // Express le pone un statusCode 4xx a lo que no puede leer: JSON roto (400), cuerpo demasiado
+  // grande (413), formato desconocido (415) o URL mal codificada (400). La culpa es del pedido.
+  // Miramos statusCode y no status porque status también lo trae el error de un servicio externo
+  // (por ejemplo, los de axios), y esa falla sí es nuestra.
+  if (error.statusCode >= 400 && error.statusCode < 500) {
+    const { code, message } = ErrorCatalog.PEDIDO_ILEGIBLE;
+    return res.status(error.statusCode).json({ code, message });
   }
 
   console.error(error);

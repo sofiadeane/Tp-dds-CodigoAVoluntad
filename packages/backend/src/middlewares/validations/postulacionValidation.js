@@ -1,8 +1,6 @@
 import { z as zod } from "zod";
-import ErrorCatalog from "../../errors/errorCatalog.js";
-import { AppError } from "../../errors/appError.js";
 import { EstadoPostulacion } from "../../models/postulacion.js";
-import { faltaOValor } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOValor } from "../../utils/erroresZod.js";
 
 const postulacionSchema = zod.object({
   anonima: zod.boolean({ error: "POSTULACION_ANONIMA_FORMATO" }).optional(),
@@ -20,8 +18,7 @@ export const validarPostulacion = (req, res, next) => {
   const resultado = postulacionSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   next();
@@ -48,8 +45,7 @@ export const validarResolucionPostulacion = (req, res, next) => {
   const resultado = resolucionPostulacionSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   req.body.estado = resultado.data.estado;

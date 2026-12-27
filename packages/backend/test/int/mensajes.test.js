@@ -151,6 +151,21 @@ describe("Mensajes (HTTP)", () => {
       expect(respuesta.body.code).toBe(error.code);
     });
 
+    test.each([
+      ["colectivoId", "no-es-un-id"],
+      ["personaColaboradoraId", 5],
+      ["proyectoId", { $gt: "" }],
+    ])("responde 400 si %s no es un id: %j", async (campo, valor) => {
+      const e = await armarEscenario();
+
+      const respuesta = await enviarDesdeColectivo(e, { [campo]: valor });
+
+      expect(respuesta.status).toBe(400);
+      expect(respuesta.body.code).toBe(ErrorCatalog.ARGUMENTO_INVALIDO.code);
+      expect(respuesta.body.message).toContain(campo);
+      expect(await MensajeModel.countDocuments()).toBe(0);
+    });
+
     test("responde 400 si el texto está vacío o no es texto", async () => {
       const e = await armarEscenario();
 
@@ -236,16 +251,20 @@ describe("Mensajes (HTTP)", () => {
       expect(await MensajeModel.countDocuments({ leido: true })).toBe(2);
     });
 
-    // BUG: `leido: zod.boolean()` no define un código del catálogo; el mensaje de zod no existe
-    // en ErrorCatalog, AppError recibe undefined y la API responde 500 en vez de 400.
-    test.failing("responde 400 si falta el campo leido", async () => {
+    test.each([
+      ["leido", undefined],
+      ["leido", "si"],
+      ["colectivoId", "no-es-un-id"],
+      ["personaColaboradoraId", "no-es-un-id"],
+      ["proyectoId", "no-es-un-id"],
+    ])("responde 400 si %s vale %j", async (campo, valor) => {
       const e = await armarEscenario();
-      const body = lectura(e);
-      delete body.leido;
 
-      const respuesta = await marcar(body, e.persona);
+      const respuesta = await marcar(lectura(e, { [campo]: valor }), e.persona);
 
       expect(respuesta.status).toBe(400);
+      expect(respuesta.body.code).toBe(ErrorCatalog.ARGUMENTO_INVALIDO.code);
+      expect(respuesta.body.message).toContain(campo);
     });
   });
 });

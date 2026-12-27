@@ -2,7 +2,7 @@ import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 
 export const validarCaptcha = async (req, res, next) => {
-  const tokenResponse = req.body.captcha;
+  const tokenResponse = req.body?.captcha;
   const ip = req.ip;
 
   if (!tokenResponse) {

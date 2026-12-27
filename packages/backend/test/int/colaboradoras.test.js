@@ -104,7 +104,11 @@ describe("Colaboradoras (HTTP)", () => {
         { bloquearMensajeInterno: "si" },
         ErrorCatalog.COLABORADORA_BLOQUEAR_MENSAJE_INTERNO_INVALIDO,
       ],
+      ["nombre que no es texto", { nombre: 5 }, ErrorCatalog.ARGUMENTO_INVALIDO],
+      ["apellido que no es texto", { apellido: ["x"] }, ErrorCatalog.ARGUMENTO_INVALIDO],
       ["contactos que no son lista", { contactos: "x" }, ErrorCatalog.MEDIO_CONTACTO_FORMATO],
+      ["contacto que no es un objeto", { contactos: ["x"] }, ErrorCatalog.ARGUMENTO_INVALIDO],
+      ["red que no es un objeto", { redesSociales: [null] }, ErrorCatalog.ARGUMENTO_INVALIDO],
       [
         "contacto con tipo inválido",
         { contactos: [{ tipo: "fax", valor: "1" }] },

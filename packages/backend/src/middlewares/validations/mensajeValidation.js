@@ -1,34 +1,20 @@
 import { z as zod } from "zod";
-import ErrorCatalog from "../../errors/errorCatalog.js";
-import { AppError } from "../../errors/appError.js";
-import { faltaOTipo } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOTipo } from "../../utils/erroresZod.js";
+import { idSchema } from "./idValidation.js";
 
 const mensajeSchema = zod.object({
-  // zod.any().refine(...) → "requerido" va adentro del refine porque zod.any() acepta undefined
-  colectivoId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
-    message: "MENSAJE_COLECTIVO_REQUERIDO",
-  }),
-  personaColaboradoraId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
-    message: "MENSAJE_PERSONA_COLABORADORA_REQUERIDO",
-  }),
-  proyectoId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
-    message: "MENSAJE_PROYECTO_REQUERIDO",
-  }),
+  colectivoId: idSchema("MENSAJE_COLECTIVO_REQUERIDO"),
+  personaColaboradoraId: idSchema("MENSAJE_PERSONA_COLABORADORA_REQUERIDO"),
+  proyectoId: idSchema("MENSAJE_PROYECTO_REQUERIDO"),
   texto: zod
     .string({ error: faltaOTipo("MENSAJE_TEXTO_REQUERIDO", "MENSAJE_TEXTO_FORMATO") })
     .min(1, "MENSAJE_TEXTO_REQUERIDO"),
 });
 
 const lecturaSchema = zod.object({
-  colectivoId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
-    message: "MENSAJE_COLECTIVO_REQUERIDO",
-  }),
-  personaColaboradoraId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
-    message: "MENSAJE_PERSONA_COLABORADORA_REQUERIDO",
-  }),
-  proyectoId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
-    message: "MENSAJE_PROYECTO_REQUERIDO",
-  }),
+  colectivoId: idSchema("MENSAJE_COLECTIVO_REQUERIDO"),
+  personaColaboradoraId: idSchema("MENSAJE_PERSONA_COLABORADORA_REQUERIDO"),
+  proyectoId: idSchema("MENSAJE_PROYECTO_REQUERIDO"),
   leido: zod.boolean(),
 });
 
@@ -44,8 +30,7 @@ export const validarMensaje = (req, res, next) => {
   const resultado = mensajeSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   next();
@@ -62,8 +47,7 @@ export const validarMensaje = (req, res, next) => {
 export const validarLecturaDeMensajes = (req, res, next) => {
   const resultado = lecturaSchema.safeParse(req.body);
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
   next();
 };

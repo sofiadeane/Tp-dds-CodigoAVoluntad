@@ -1,8 +1,7 @@
-import { AppError } from "../../errors/appError.js";
-import ErrorCatalog from "../../errors/errorCatalog.js";
 import { esUrlValida } from "../../models/redSocial.js";
 
 import { z } from "zod";
+import { errorDeValidacion } from "../../utils/erroresZod.js";
 
 export const logroSchema = z.object({
   descripcion: z
@@ -34,8 +33,7 @@ const validarCon = (schema) => (req, res, next) => {
   const resultado = schema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   req.body = resultado.data;

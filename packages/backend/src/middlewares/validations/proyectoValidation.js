@@ -1,9 +1,14 @@
 import { z as zod } from "zod";
-import { AppError } from "../../errors/appError.js";
-import ErrorCatalog from "../../errors/errorCatalog.js";
 import { TipoCompromiso, ModalidadColaboracion } from "../../models/proyecto.js";
 import { esUrlValida } from "../../models/redSocial.js";
-import { faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
+
+// coerce pasa el texto a Date y rechaza las fechas que no existen. true y false se descartan antes,
+// porque coerce los tomaría como 1 y 0 milisegundos (o sea, 1970).
+const fechaSchema = zod
+  .any()
+  .refine((valor) => typeof valor !== "boolean", "ARGUMENTO_INVALIDO")
+  .pipe(zod.coerce.date({ error: "ARGUMENTO_INVALIDO" }));
 
 // NUEVO: lo que antes estaba en validarPerfilData, ahora como schema de un perfil
 export const perfilSchema = zod.object({
@@ -20,14 +25,20 @@ export const perfilSchema = zod.object({
       error: "PERFIL_HABILIDADES_OPCIONALES_FORMATO",
     })
     .optional(),
-  horas: zod.number({ error: faltaOTipo("PERFIL_HORAS_REQUERIDAS", "ARGUMENTO_INVALIDO") }),
+  // Los mismos mínimos que exige la base (schemas/perfilSchema.js)
+  horas: zod
+    .number({ error: faltaOTipo("PERFIL_HORAS_REQUERIDAS", "ARGUMENTO_INVALIDO") })
+    .min(0, "ARGUMENTO_INVALIDO"),
   tipoDeCompromiso: zod.enum(TipoCompromiso, {
     error: faltaOValor("PERFIL_TIPO_COMPROMISO_REQUERIDO", "PERFIL_TIPO_COMPROMISO_FORMATO"),
   }),
   modalidadDeColaboracion: zod.enum(ModalidadColaboracion, {
     error: faltaOValor("PERFIL_MODALIDAD_REQUERIDA", "PERFIL_MODALIDAD_FORMATO"),
   }),
-  cantidadMaxima: zod.number({ error: "ARGUMENTO_INVALIDO" }).optional(),
+  cantidadMaxima: zod
+    .number({ error: "ARGUMENTO_INVALIDO" })
+    .min(1, "ARGUMENTO_INVALIDO")
+    .optional(),
 });
 
 export const urlDonacionesSchema = zod
@@ -65,8 +76,8 @@ const proyectoSchema = zod.object({
     .string({ error: "PROYECTO_URL_SISTEMA_INVALIDA" })
     // esUrlValida y no .url(): zod usa URL.canParse, que en Node 22 llega a rechazar dominios con ñ
     .refine(esUrlValida, "PROYECTO_URL_SISTEMA_INVALIDA"),
-  fechaCierre: zod.coerce.date().optional(),
-  fechaLimiteBusqueda: zod.coerce.date().optional(),
+  fechaCierre: fechaSchema.optional(),
+  fechaLimiteBusqueda: fechaSchema.optional(),
   urlDonaciones: urlDonacionesSchema,
 });
 
@@ -74,7 +85,7 @@ export const proyectoActualizacionSchema = zod
   .strictObject(
     {
       finalizado: zod.literal(true, { error: "ARGUMENTO_INVALIDO" }).optional(),
-      fechaCierre: zod.coerce.date().nullable().optional(),
+      fechaCierre: fechaSchema.nullable().optional(),
       urlDonaciones: urlDonacionesSchema,
     },
     { error: "ARGUMENTO_INVALIDO" },
@@ -94,8 +105,7 @@ const validarProyecto = (req, res, next) => {
   const resultado = proyectoSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   next();
@@ -113,8 +123,7 @@ export const validarActualizacionProyecto = (req, res, next) => {
   const resultado = proyectoActualizacionSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   req.body = resultado.data;

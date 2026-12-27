@@ -108,6 +108,8 @@ describe("GET /proyectos con filtros", () => {
     ["modalidad=paga", ErrorCatalog.FILTRO_MODALIDAD_INVALIDA.code],
     ["habilidad=a&habilidad=b", ErrorCatalog.FILTRO_HABILIDAD_INVALIDA.code],
     [`busqueda=${"x".repeat(101)}`, ErrorCatalog.FILTRO_BUSQUEDA_INVALIDA.code],
+    // %00 es el carácter nulo: Mongo no lo acepta en una búsqueda
+    ["busqueda=huerta%00", ErrorCatalog.FILTRO_BUSQUEDA_INVALIDA.code],
     ["habilidad=no_existe", ErrorCatalog.HABILIDADES_INEXISTENTES_GENERICO.code],
   ])("responde 400 con ?%s", async (filtro, codigo) => {
     // Ejecución
@@ -152,6 +154,7 @@ describe("GET /colaboradoras con filtros", () => {
 
   test.each([
     ["aceptaMensajes=si", ErrorCatalog.FILTRO_ACEPTA_MENSAJES_INVALIDO.code],
+    ["busqueda=ada%00", ErrorCatalog.FILTRO_BUSQUEDA_INVALIDA.code],
     ["habilidad=no_existe", ErrorCatalog.HABILIDADES_INEXISTENTES_GENERICO.code],
   ])("responde 400 con ?%s", async (filtro, codigo) => {
     // Ejecución

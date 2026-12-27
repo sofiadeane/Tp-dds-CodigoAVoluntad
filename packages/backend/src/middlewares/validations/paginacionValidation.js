@@ -1,7 +1,6 @@
 import { z as zod } from "zod";
-import { AppError } from "../../errors/appError.js";
-import ErrorCatalog from "../../errors/errorCatalog.js";
 import { LIMITE_MAXIMO, LIMITE_POR_DEFECTO } from "../../utils/paginacion.js";
+import { errorDeValidacion } from "../../utils/erroresZod.js";
 
 // ?pagina=N&limite=M en la query string hace que lleguen esos params como texto, por eso el coerce para castearlos a numero
 const paginacionSchema = zod.object({
@@ -33,8 +32,7 @@ export const validarPaginacion = (req, res, next) => {
   });
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400, LIMITE_MAXIMO);
+    throw errorDeValidacion(resultado.error, LIMITE_MAXIMO);
   }
 
   req.paginacion = resultado.data;

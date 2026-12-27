@@ -1,13 +1,13 @@
 import { z as zod } from "zod";
-import ErrorCatalog from "../../errors/errorCatalog.js";
-import { AppError } from "../../errors/appError.js";
-import { faltaOTipo } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOTipo } from "../../utils/erroresZod.js";
+import { codigoDeHabilidad } from "../../models/habilidad.js";
 
 const habilidadSchema = zod.object({
   // zod.tipoDeDatoQueDeberiaSer({ error: faltaOTipo(CodigoSiEsteCampoNoViaja, CodigoSiViajaPeroConOtroTipoDeDato) }).min(longitudMinima, CodigoSiNoLlegaAEsaLongitud)
   titulo: zod
     .string({ error: faltaOTipo("HABILIDAD_TITULO_REQUERIDO", "ARGUMENTO_INVALIDO") })
-    .min(1, "HABILIDAD_TITULO_REQUERIDO"),
+    // El código sale del título: si no tiene letras ni números, quedaría vacío
+    .refine((titulo) => codigoDeHabilidad(titulo) !== "", "HABILIDAD_TITULO_REQUERIDO"),
   descripcion: zod
     .string({ error: faltaOTipo("HABILIDAD_DESCRIPCION_REQUERIDA", "ARGUMENTO_INVALIDO") })
     .min(1, "HABILIDAD_DESCRIPCION_REQUERIDA"),
@@ -25,8 +25,7 @@ const validarHabilidad = (req, res, next) => {
 
   // safeParse nunca tira excepción: devuelve { success: true, data } o { success: false, error }, y error.issues es el array (ordenado según el schema) de fallas encontradas
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   next();

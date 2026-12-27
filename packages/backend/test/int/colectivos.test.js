@@ -66,6 +66,7 @@ describe("Colectivos (HTTP)", () => {
       ["sin tipo", { tipoDeColectivo: undefined }, ErrorCatalog.COLECTIVO_TIPO_REQUERIDO],
       ["tipo inválido", { tipoDeColectivo: "club" }, ErrorCatalog.COLECTIVO_TIPO_INVALIDO],
       ["redes que no son lista", { redesSociales: "x" }, ErrorCatalog.RED_SOCIAL_FORMATO],
+      ["red que no es un objeto", { redesSociales: ["x"] }, ErrorCatalog.ARGUMENTO_INVALIDO],
       [
         "red social con tipo inválido",
         { redesSociales: [{ tipo: "myspace", url: "https://myspace.com" }] },
@@ -259,6 +260,8 @@ describe("Colectivos (HTTP)", () => {
 
     test.each([
       ["un body vacío", {}, ErrorCatalog.ARGUMENTO_INVALIDO],
+      ["proyectos que no son lista", { proyectos: "x" }, ErrorCatalog.ARGUMENTO_INVALIDO],
+      ["proyectos que no son ids", { proyectos: ["x"] }, ErrorCatalog.ARGUMENTO_INVALIDO],
       ["solo campos desconocidos", { campoInventado: 1 }, ErrorCatalog.ARGUMENTO_INVALIDO],
       ["un nombre vacío", { nombre: "" }, ErrorCatalog.COLECTIVO_NOMBRE_REQUERIDO],
       ["un tipo inválido", { tipoDeColectivo: "club" }, ErrorCatalog.COLECTIVO_TIPO_INVALIDO],

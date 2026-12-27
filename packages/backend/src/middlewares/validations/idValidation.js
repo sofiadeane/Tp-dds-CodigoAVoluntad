@@ -1,8 +1,21 @@
+import { z as zod } from "zod";
 import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 
 // Un id de MongoDB (ObjectId) son 24 caracteres hexadecimales.
 const OBJECT_ID = /^[0-9a-f]{24}$/i;
+
+/**
+ * Schema de zod para un id que viene en el body. A diferencia de los ids de la URL (404), acá un
+ * id mal formado es un dato inválido: 400 ARGUMENTO_INVALIDO.
+ * @param {string} codigoSiFalta Código del catálogo si el id no vino (o vino en null).
+ */
+export const idSchema = (codigoSiFalta) =>
+  zod
+    .string({
+      error: ({ input }) => (input == null ? codigoSiFalta : "ARGUMENTO_INVALIDO"),
+    })
+    .regex(OBJECT_ID, "ARGUMENTO_INVALIDO");
 
 // Valida los ids de la URL antes de llegar al controller. Un id con formato inválido
 // (ej. /colectivos/1) no puede existir en la base: se responde 404 con el error del catálogo

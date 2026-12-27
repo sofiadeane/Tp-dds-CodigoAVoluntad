@@ -178,6 +178,14 @@ describe("POST /proyectos", () => {
       { perfiles: [perfilBody({ cantidadMaxima: "dos" })] },
       ErrorCatalog.ARGUMENTO_INVALIDO,
     ],
+    ["un perfil que no es un objeto", { perfiles: ["backend"] }, ErrorCatalog.ARGUMENTO_INVALIDO],
+    ["fechaCierre que no existe", { fechaCierre: "2027-13-01" }, ErrorCatalog.ARGUMENTO_INVALIDO],
+    ["fechaCierre booleana", { fechaCierre: true }, ErrorCatalog.ARGUMENTO_INVALIDO],
+    [
+      "fechaLimiteBusqueda que no es una fecha",
+      { fechaLimiteBusqueda: "mañana" },
+      ErrorCatalog.ARGUMENTO_INVALIDO,
+    ],
   ])("responde 400 %s", async (_caso, cambios, error) => {
     // Ejecución
     const respuesta = await postProyecto(proyectoBody(cambios));
@@ -199,10 +207,7 @@ describe("POST /proyectos", () => {
     expect(respuesta.body.perfiles[0].habilidadesOpcionales).toEqual([]);
   });
 
-  // BUG: la validación de zod acepta cualquier número en cantidadMaxima, pero el schema de mongoose
-  // exige min 1. Un cupo de 0 llega a la base, falla con ValidationError y la API responde 500
-  // (ERR-CSR-500) en lugar de un 400 de validación.
-  test.failing("responde 400 (no 500) si cantidadMaxima es 0", async () => {
+  test("responde 400 (no 500) si cantidadMaxima es 0", async () => {
     // Ejecución
     const respuesta = await postProyecto(
       proyectoBody({ perfiles: [perfilBody({ cantidadMaxima: 0 })] }),
@@ -212,8 +217,7 @@ describe("POST /proyectos", () => {
     expect(respuesta.status).toBe(400);
   });
 
-  // BUG: lo mismo con horas negativas: zod no pone mínimo y mongoose (min 0) lo rechaza con un 500.
-  test.failing("responde 400 (no 500) si las horas son negativas", async () => {
+  test("responde 400 (no 500) si las horas son negativas", async () => {
     // Ejecución
     const respuesta = await postProyecto(proyectoBody({ perfiles: [perfilBody({ horas: -5 })] }));
 
@@ -327,6 +331,11 @@ describe("PATCH /proyectos/:id", () => {
       ErrorCatalog.PROYECTO_URL_DONACIONES_INVALIDA,
     ],
     ["finalizado: false", { finalizado: false }, ErrorCatalog.ARGUMENTO_INVALIDO],
+    [
+      "una fechaCierre que no existe",
+      { fechaCierre: "2027-13-01" },
+      ErrorCatalog.ARGUMENTO_INVALIDO,
+    ],
     ["un campo no permitido", { titulo: "Otro" }, ErrorCatalog.ARGUMENTO_INVALIDO],
     ["un body vacío", {}, ErrorCatalog.ARGUMENTO_INVALIDO],
   ])("responde 400 con %s", async (_caso, body, error) => {

@@ -1,7 +1,6 @@
 import { z as zod } from "zod";
-import { AppError } from "../../errors/appError.js";
-import ErrorCatalog from "../../errors/errorCatalog.js";
 import { EstadoDeProyecto, ModalidadColaboracion } from "../../models/proyecto.js";
+import { errorDeValidacion } from "../../utils/erroresZod.js";
 
 /** Largo máximo de ?busqueda (alcanza y sobra para un título o un nombre). */
 export const LARGO_MAXIMO_BUSQUEDA = 100;
@@ -17,7 +16,9 @@ const busqueda = opcional(
   zod
     .string({ error: "FILTRO_BUSQUEDA_INVALIDA" })
     .trim()
-    .max(LARGO_MAXIMO_BUSQUEDA, "FILTRO_BUSQUEDA_INVALIDA"),
+    .max(LARGO_MAXIMO_BUSQUEDA, "FILTRO_BUSQUEDA_INVALIDA")
+    // \0 es el carácter nulo (%00 en la URL): Mongo no lo acepta en una búsqueda
+    .refine((texto) => !texto.includes("\0"), "FILTRO_BUSQUEDA_INVALIDA"),
 );
 
 const habilidad = opcional(zod.string({ error: "FILTRO_HABILIDAD_INVALIDA" }));
@@ -51,8 +52,7 @@ function validarQueryCon(schema) {
     const resultado = schema.safeParse(req.query);
 
     if (!resultado.success) {
-      const codigo = resultado.error.issues[0].message;
-      throw new AppError(ErrorCatalog[codigo], 400, LARGO_MAXIMO_BUSQUEDA);
+      throw errorDeValidacion(resultado.error, LARGO_MAXIMO_BUSQUEDA);
     }
 
     req.filtros = resultado.data;

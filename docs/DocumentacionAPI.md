@@ -20,6 +20,10 @@ Documentación de los endpoints implementados en `packages/backend`. La misma in
 
 - **Ids inválidos:** si un id de la ruta no tiene formato de ObjectId (por ejemplo `/proyectos/abc`), se responde `404` con el código de "no encontrado" de ese recurso (por ejemplo `ERR-NOT-108` para proyectos), porque ese recurso no puede existir.
 
+- **Datos inválidos:** un pedido mal armado siempre responde `4xx`; el `500` queda para las fallas del servidor.
+  - `400` con `ERR-VAL-001`: falta el body o no es un objeto, un campo es de otro tipo o está fuera de rango, o un id del body no tiene formato de ObjectId. El `message` dice qué campo es (por ejemplo `El argumento perfiles.0.horas es inválido`). Si el campo tiene un código propio, se responde ese.
+  - `ERR-VAL-009`: el pedido no se pudo leer. El status dice por qué: `400` (JSON mal escrito o URL mal codificada), `413` (body demasiado grande) o `415` (formato desconocido).
+
 - **Altas:** las respuestas `201` incluyen el header `Location` con la URL del recurso creado (salvo los mensajes).
 - **Lecturas:** los `GET` devuelven los documentos tal como están en la base: con `_id`, `createdAt`, `updatedAt` y `__v`, y las referencias a otras entidades como ids.
 - **Paginación:** `GET /proyectos`, `GET /colectivos`, `GET /colaboradoras`, `GET /colectivos/:colectivoId/proyectos` y las dos [búsquedas](#búsquedas) están paginados. Aceptan los parámetros de query `pagina` (desde 1, por defecto 1) y `limite` (entre 1 y 100, por defecto 20), y ordenan del más nuevo al más viejo. Responden:
@@ -204,7 +208,7 @@ Documentación de los endpoints implementados en `packages/backend`. La misma in
 | `tipoDeColectivo` | string (enum) | sí        | uno de: `fundacion`, `ong`, `asociacion barrial`, `asamblea`                                              |
 | `redesSociales`   | object[]      | no        | enlaces a redes sociales: `{ "tipo": "instagram", "url": "https://..." }` (enum TipoRedSocial)            |
 
-> **Nota sobre `ubicacion`:** el enunciado la define como opcional, pero hoy la base de datos la exige. Si falta o no es un valor válido, la respuesta es `500`.
+> **Nota sobre `ubicacion`:** el enunciado la define como opcional, pero hoy la base de datos la exige. Si falta o no es un valor válido, la respuesta es `400` con `ERR-VAL-303`.
 
 **Respuesta 201:** objeto colectivo creado, con `id` en lugar de `_id` y sin timestamps.
 

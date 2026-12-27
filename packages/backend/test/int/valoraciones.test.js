@@ -120,6 +120,18 @@ describe("Valoraciones (HTTP)", () => {
       expect(respuesta.body.code).toBe(ErrorCatalog.VALORACION_COLABORACION_ID_INVALIDO.code);
     });
 
+    test.each(["no-es-un-id", 5, {}])(
+      "responde 400 si el id de la colaboración no es un id: %j",
+      async (colaboracionId) => {
+        const e = await armarEscenario();
+
+        const respuesta = await valorar(e.persona, { colaboracionId, puntaje: 4 });
+
+        expect(respuesta.status).toBe(400);
+        expect(respuesta.body.code).toBe(ErrorCatalog.ARGUMENTO_INVALIDO.code);
+      },
+    );
+
     test.each([
       [{ puntaje: 6 }, ErrorCatalog.VALORACION_PUNTAJE_RANGO],
       [{ puntaje: 0 }, ErrorCatalog.VALORACION_PUNTAJE_RANGO],

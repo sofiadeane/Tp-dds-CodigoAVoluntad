@@ -56,6 +56,12 @@ const ErrorCatalog = {
     message: "El parámetro aceptaMensajes debe ser true o false",
   },
 
+  // Pedidos que Express rechaza antes de llegar a las rutas (los responde el errorHandler)
+  PEDIDO_ILEGIBLE: {
+    code: "ERR-VAL-009",
+    message: "No se pudo leer el pedido: está mal escrito o es demasiado grande",
+  },
+
   RECURSO_NO_ENCONTRADO: {
     code: "ERR-CSR-001",
     message: "El recurso solicitado no fue encontrado",

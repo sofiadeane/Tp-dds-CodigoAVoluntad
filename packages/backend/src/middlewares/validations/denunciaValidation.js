@@ -1,8 +1,6 @@
 import { z as zod } from "zod";
-import ErrorCatalog from "../../errors/errorCatalog.js";
-import { AppError } from "../../errors/appError.js";
 import { EstadoDenuncia } from "../../models/denuncia.js";
-import { faltaOValor } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOValor } from "../../utils/erroresZod.js";
 
 const denunciaSchema = zod.object({
   descripcion: zod
@@ -23,8 +21,7 @@ export const validarDenuncia = (req, res, next) => {
   const resultado = denunciaSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   req.body = resultado.data;
@@ -59,8 +56,7 @@ export const validarEstadoDenuncia = (req, res, next) => {
   const resultado = resolucionDenunciaSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   req.body.estado = resultado.data.estado;

@@ -1,6 +1,7 @@
 import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { perfilSchema } from "./proyectoValidation.js";
+import { errorDeValidacion } from "../../utils/erroresZod.js";
 
 /**
  * Valida el body de POST /proyectos/:idProyecto/perfiles con perfilSchema.
@@ -13,8 +14,7 @@ const validarPerfil = (req, res, next) => {
   const resultado = perfilSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   next();
@@ -33,12 +33,11 @@ const validarActualizacionPerfil = (req, res, next) => {
   const resultado = schemaActualizacion.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   if (Object.keys(resultado.data).length === 0) {
-    throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400);
+    throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400, "body");
   }
 
   req.body = resultado.data;

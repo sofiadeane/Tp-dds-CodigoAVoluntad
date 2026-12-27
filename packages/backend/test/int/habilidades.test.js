@@ -27,6 +27,9 @@ describe("Habilidades (HTTP)", () => {
     test.each([
       [{ descripcion: "d" }, ErrorCatalog.HABILIDAD_TITULO_REQUERIDO],
       [{ titulo: "", descripcion: "d" }, ErrorCatalog.HABILIDAD_TITULO_REQUERIDO],
+      // Sin letras ni números no hay con qué armar el código de la habilidad
+      [{ titulo: "   ", descripcion: "d" }, ErrorCatalog.HABILIDAD_TITULO_REQUERIDO],
+      [{ titulo: "¡!", descripcion: "d" }, ErrorCatalog.HABILIDAD_TITULO_REQUERIDO],
       [{ titulo: "Node" }, ErrorCatalog.HABILIDAD_DESCRIPCION_REQUERIDA],
       [{ titulo: "Node", descripcion: "" }, ErrorCatalog.HABILIDAD_DESCRIPCION_REQUERIDA],
       [{ titulo: 123, descripcion: "d" }, ErrorCatalog.ARGUMENTO_INVALIDO],

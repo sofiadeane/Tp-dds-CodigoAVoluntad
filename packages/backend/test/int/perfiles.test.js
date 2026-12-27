@@ -168,6 +168,8 @@ describe("POST /proyectos/:id/perfiles", () => {
       { modalidadDeColaboracion: undefined },
       ErrorCatalog.PERFIL_MODALIDAD_REQUERIDA,
     ],
+    ["horas negativas", { horas: -1 }, ErrorCatalog.ARGUMENTO_INVALIDO],
+    ["cupo en cero", { cantidadMaxima: 0 }, ErrorCatalog.ARGUMENTO_INVALIDO],
   ])("responde 400 %s", async (_caso, cambios, error) => {
     // Ejecución
     const respuesta = await request(app)
@@ -291,13 +293,17 @@ describe("PATCH /proyectos/:id/perfiles/:idPerfil", () => {
     expect(respuesta.body.code).toBe(ErrorCatalog.ARGUMENTO_INVALIDO.code);
   });
 
-  test("responde 400 si un campo enviado es inválido", async () => {
+  test.each([
+    [{ tipoDeCompromiso: "anual" }, ErrorCatalog.PERFIL_TIPO_COMPROMISO_FORMATO],
+    [{ horas: -1 }, ErrorCatalog.ARGUMENTO_INVALIDO],
+    [{ cantidadMaxima: 0 }, ErrorCatalog.ARGUMENTO_INVALIDO],
+  ])("responde 400 si un campo enviado es inválido: %j", async (cambios, error) => {
     const respuesta = await request(app)
       .patch(`${rutaPerfiles}/${perfilId}`)
       .set(authDe(huerta))
-      .send({ tipoDeCompromiso: "anual" });
+      .send(cambios);
     expect(respuesta.status).toBe(400);
-    expect(respuesta.body.code).toBe(ErrorCatalog.PERFIL_TIPO_COMPROMISO_FORMATO.code);
+    expect(respuesta.body.code).toBe(error.code);
   });
 
   test("responde 404 si el perfil no existe", async () => {

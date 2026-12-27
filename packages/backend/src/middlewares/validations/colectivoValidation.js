@@ -3,7 +3,8 @@ import { AppError } from "../../errors/appError.js";
 import ErrorCatalog from "../../errors/errorCatalog.js";
 import { UBICACION_VALIDA, TipoColectivo } from "../../models/colectivo.js";
 import { redesSocialesArraySchema } from "./redSocialValidation.js";
-import { faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
+import { idSchema } from "./idValidation.js";
 
 export const colectivoSchema = zod.object({
   nombre: zod
@@ -19,7 +20,7 @@ export const colectivoSchema = zod.object({
   ubicacion: zod
     .string({ error: "COLECTIVO_UBICACION_INVALIDA" })
     .refine((ubicacion) => UBICACION_VALIDA.has(ubicacion), "COLECTIVO_UBICACION_INVALIDA"),
-  proyectos: zod.array(zod.string()).optional(),
+  proyectos: zod.array(idSchema("ARGUMENTO_INVALIDO")).optional(),
   redesSociales: redesSocialesArraySchema.optional(),
 });
 
@@ -35,8 +36,7 @@ const validarColectivo = (req, res, next) => {
   const resultado = colectivoSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   if (resultado.data.redesSociales !== undefined) {
@@ -59,12 +59,11 @@ export const validarActualizacionColectivo = (req, res, next) => {
   const resultado = schemaActualizacion.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   if (Object.keys(resultado.data).length === 0) {
-    throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400);
+    throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400, "body");
   }
 
   req.body = resultado.data;

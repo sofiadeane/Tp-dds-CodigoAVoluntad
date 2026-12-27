@@ -1,12 +1,9 @@
 import { z as zod } from "zod";
-import { AppError } from "../../errors/appError.js";
-import ErrorCatalog from "../../errors/errorCatalog.js";
-import { faltaOTipo } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOTipo } from "../../utils/erroresZod.js";
+import { idSchema } from "./idValidation.js";
 
 export const valoracionSchema = zod.object({
-  colaboracionId: zod.any().refine((valor) => valor !== undefined && valor !== null, {
-    message: "VALORACION_COLABORACION_ID_INVALIDO",
-  }),
+  colaboracionId: idSchema("VALORACION_COLABORACION_ID_INVALIDO"),
   puntaje: zod
     .number({ error: faltaOTipo("VALORACION_PUNTAJE_REQUERIDO", "VALORACION_PUNTAJE_FORMATO") })
     .int("VALORACION_PUNTAJE_FORMATO")
@@ -34,8 +31,7 @@ export const validarValoracion = (req, res, next) => {
   const resultado = valoracionSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   req.body = resultado.data;

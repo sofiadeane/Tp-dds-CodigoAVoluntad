@@ -4,7 +4,7 @@ import { AppError } from "../../errors/appError.js";
 import { TipoMedioDeContacto } from "../../models/personaColaboradora.js";
 import { redesSocialesArraySchema } from "./redSocialValidation.js";
 import { esUrlValida } from "../../models/redSocial.js";
-import { faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOTipo, faltaOValor } from "../../utils/erroresZod.js";
 
 const medioDeContactoSchema = zod
   .object({
@@ -88,8 +88,7 @@ const validarColaboradora = (req, res, next) => {
   const resultado = colaboradoraSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   // Pasa al body los medios de contacto ya normalizados (En lowerCase)
@@ -116,12 +115,11 @@ export const validarActualizacionColaboradora = (req, res, next) => {
   const resultado = schemaActualizacion.safeParse(req.body);
 
   if (!resultado.success) {
-    const codigo = resultado.error.issues[0].message;
-    throw new AppError(ErrorCatalog[codigo], 400);
+    throw errorDeValidacion(resultado.error);
   }
 
   if (Object.keys(resultado.data).length === 0) {
-    throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400);
+    throw new AppError(ErrorCatalog.ARGUMENTO_INVALIDO, 400, "body");
   }
 
   req.body = resultado.data;

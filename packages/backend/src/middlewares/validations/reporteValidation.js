@@ -1,8 +1,6 @@
 import { z as zod } from "zod";
-import ErrorCatalog from "../../errors/errorCatalog.js";
-import { AppError } from "../../errors/appError.js";
 import { TipoReporte } from "../../models/reporte.js";
-import { faltaOTipo } from "../../utils/erroresZod.js";
+import { errorDeValidacion, faltaOTipo } from "../../utils/erroresZod.js";
 
 /** Largo máximo de la descripción (alcanza para contar qué pasó, sin pegar un log entero). */
 export const LARGO_MAXIMO_DESCRIPCION_REPORTE = 2000;
@@ -44,10 +42,8 @@ const validarReporte = (req, res, next) => {
   const resultado = reporteSchema.safeParse(req.body);
 
   if (!resultado.success) {
-    const { message: codigo, path } = resultado.error.issues[0];
-    // ARGUMENTO_INVALIDO dice qué campo está mal; el de descripción larga, cuál es el máximo
-    const dato = codigo === "ARGUMENTO_INVALIDO" ? path[0] : LARGO_MAXIMO_DESCRIPCION_REPORTE;
-    throw new AppError(ErrorCatalog[codigo], 400, dato);
+    // El error de descripción muy larga dice cuál es el máximo
+    throw errorDeValidacion(resultado.error, LARGO_MAXIMO_DESCRIPCION_REPORTE);
   }
 
   req.body = resultado.data;
