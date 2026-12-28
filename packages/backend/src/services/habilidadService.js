@@ -18,19 +18,14 @@ export class HabilidadService {
   }
 
   /**
-   * Crea una habilidad nueva si no hay otra con el mismo título.
+   * Crea una habilidad nueva si no hay otra con el mismo código (sale del título: "Node JS" y
+   * "node-js" son la misma).
    * @param {string} titulo
    * @param {string} descripcion
    * @returns {Promise<Habilidad>} La habilidad con el `id` asignado.
-   * @throws {AppError} 409 si ya existe una habilidad con ese título.
+   * @throws {AppError} 409 si ya existe esa habilidad.
    */
   async crearHabilidad(titulo, descripcion) {
-    //Valido que no exista la habilidad
-    const habilidadExistente = await this.repository.obtenerPorTitulo(titulo);
-    if (habilidadExistente) {
-      throw new AppError(ErrorCatalog.HABILIDAD_YA_EXISTE, 409, habilidadExistente._id);
-    }
-
     const habilidad = new Habilidad(titulo, descripcion);
     const habilidadGuardada = await this.repository.guardar(habilidad);
     habilidad.id = habilidadGuardada.id;

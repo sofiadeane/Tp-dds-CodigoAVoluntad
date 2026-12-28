@@ -1,4 +1,7 @@
+import { AppError } from "../errors/appError.js";
+import ErrorCatalog from "../errors/errorCatalog.js";
 import { PersonaColaboradoraModel } from "../schemas/personaColaboradoraSchema.js";
+import { esClaveDuplicada } from "./claveDuplicada.js";
 import { paginar } from "./paginar.js";
 import { contieneTexto, todasLasCondiciones } from "./filtros.js";
 
@@ -52,10 +55,16 @@ export class PersonaColaboradoraRepository {
    * Guarda una persona colaboradora nueva.
    * @param {PersonaColaboradora} personaColaboradora
    * @returns {Promise<import("mongoose").Document & PersonaColaboradoraGuardada>} El documento de mongoose (sin lean).
+   * @throws {AppError} 409 si esa cuenta de Keycloak ya registró una colaboradora (aunque esté de baja).
    */
   async guardar(personaColaboradora) {
-    const nuevaPersonaColaboradora = new this.model(personaColaboradora);
-    return await nuevaPersonaColaboradora.save();
+    try {
+      const nuevaPersonaColaboradora = new this.model(personaColaboradora);
+      return await nuevaPersonaColaboradora.save();
+    } catch (error) {
+      if (!esClaveDuplicada(error, "keycloackId")) throw error;
+      throw new AppError(ErrorCatalog.COLABORADORA_CUENTA_YA_REGISTRADA, 409);
+    }
   }
 
   /**

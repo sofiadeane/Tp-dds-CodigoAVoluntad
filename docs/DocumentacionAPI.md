@@ -120,10 +120,10 @@ Documentación de los endpoints implementados en `packages/backend`. La misma in
 
 **Body:**
 
-| Campo         | Tipo   | Requerido | Notas                                                            |
-| ------------- | ------ | --------- | ---------------------------------------------------------------- |
-| `titulo`      | string | sí        | debe ser único. Se normaliza a `codigo` en snake_case (ver nota) |
-| `descripcion` | string | sí        |                                                                  |
+| Campo         | Tipo   | Requerido | Notas                                                                |
+| ------------- | ------ | --------- | -------------------------------------------------------------------- |
+| `titulo`      | string | sí        | se normaliza a `codigo` en snake_case, que debe ser único (ver nota) |
+| `descripcion` | string | sí        |                                                                      |
 
 > **Nota sobre `codigo`:** se genera con `lodash.snakeCase`, que separa los números. Por ejemplo, `"Testing E2E"` queda `testing_e_2_e`. Las demás entidades referencian habilidades por este código.
 
@@ -145,7 +145,7 @@ Documentación de los endpoints implementados en `packages/backend`. La misma in
 | 400    | `ERR-VAL-201` | Falta `titulo`                                 |
 | 400    | `ERR-VAL-202` | Falta `descripcion`                            |
 | 400    | `ERR-VAL-001` | `titulo` o `descripcion` no son de tipo string |
-| 409    | `ERR-CSR-206` | Ya existe una habilidad con ese `titulo`       |
+| 409    | `ERR-CSR-206` | Ya existe una habilidad con ese `codigo`       |
 
 ---
 
@@ -222,6 +222,7 @@ Documentación de los endpoints implementados en `packages/backend`. La misma in
 | 400    | `ERR-VAL-307` | `tipoDeColectivo` no es uno de los valores válidos |
 | 400    | `ERR-VAL-001` | `nombre` o `descripcion` no son de tipo string     |
 | 409    | `ERR-CSR-308` | Ya existe un colectivo con ese `nombre`            |
+| 409    | `ERR-CSR-310` | La cuenta ya registró un colectivo                 |
 
 ### PATCH `/colectivos/:id`
 
@@ -420,6 +421,7 @@ Para cualquier otra persona el pedido falla con 403.
 | 400    | `ERR-VAL-409` | `foto` no es una URL http/https                  |
 | 400    | `ERR-VAL-410` | `sitioWeb` no es una URL http/https              |
 | 400    | `ERR-VAL-001` | Algún campo de texto no es de tipo string        |
+| 409    | `ERR-CSR-412` | La cuenta ya registró una colaboradora           |
 
 ### PATCH `/colaboradoras/:id`
 

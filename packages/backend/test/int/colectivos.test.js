@@ -24,8 +24,7 @@ const colectivoValido = (cambios = {}) => ({
  * Da de alta un colectivo por la API con un usuario nuevo de Keycloak.
  * Devolvé la respuesta con `cuenta` ({ keycloackId }) para después pedir su token con authDe.
  */
-const crearColectivo = async (body = colectivoValido()) => {
-  const keycloackId = randomUUID();
+const crearColectivo = async (body = colectivoValido(), keycloackId = randomUUID()) => {
   const respuesta = await request(app)
     .post("/colectivos")
     .set(authSinCuenta(keycloackId))
@@ -128,6 +127,35 @@ describe("Colectivos (HTTP)", () => {
       // Validación
       expect(respuesta.status).toBe(409);
       expect(respuesta.body.code).toBe(ErrorCatalog.COLECTIVO_YA_EXISTE.code);
+    });
+
+    test("responde 409 si la cuenta ya registró un colectivo", async () => {
+      // Preparación
+      const { cuenta } = await crearColectivo();
+
+      // Ejecución
+      const respuesta = await crearColectivo(
+        colectivoValido({ nombre: "Otro nombre" }),
+        cuenta.keycloackId,
+      );
+
+      // Validación
+      expect(respuesta.status).toBe(409);
+      expect(respuesta.body.code).toBe(ErrorCatalog.COLECTIVO_CUENTA_YA_REGISTRADA.code);
+    });
+
+    test("si la misma cuenta manda dos altas a la vez, crea un solo colectivo", async () => {
+      // Preparación
+      const keycloackId = randomUUID();
+
+      // Ejecución
+      const respuestas = await Promise.all([
+        crearColectivo(colectivoValido({ nombre: "Uno" }), keycloackId),
+        crearColectivo(colectivoValido({ nombre: "Dos" }), keycloackId),
+      ]);
+
+      // Validación
+      expect(respuestas.map((r) => r.status).sort()).toEqual([201, 409]);
     });
 
     test.each([

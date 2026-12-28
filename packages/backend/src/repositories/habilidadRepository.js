@@ -1,4 +1,7 @@
+import { AppError } from "../errors/appError.js";
+import ErrorCatalog from "../errors/errorCatalog.js";
 import { HabilidadModel } from "../schemas/habilidadSchema.js";
+import { esClaveDuplicada } from "./claveDuplicada.js";
 
 /** @typedef {import("../types.js").HabilidadGuardada} HabilidadGuardada */
 /** @typedef {import("../models/habilidad.js").Habilidad} Habilidad */
@@ -13,10 +16,17 @@ export class HabilidadRespository {
    * Guarda una habilidad nueva.
    * @param {Habilidad} habilidad
    * @returns {Promise<import("mongoose").Document & HabilidadGuardada>} El documento de mongoose (sin lean).
+   * @throws {AppError} 409 si ya hay una con el mismo código; el mensaje dice su id.
    */
   async guardar(habilidad) {
-    const nuevaHabilidad = new this.model(habilidad);
-    return await nuevaHabilidad.save();
+    try {
+      const nuevaHabilidad = new this.model(habilidad);
+      return await nuevaHabilidad.save();
+    } catch (error) {
+      if (!esClaveDuplicada(error, "codigo")) throw error;
+      const existente = await this.obtenerPorCodigo(habilidad.codigo);
+      throw new AppError(ErrorCatalog.HABILIDAD_YA_EXISTE, 409, existente?._id);
+    }
   }
 
   /**
@@ -34,15 +44,6 @@ export class HabilidadRespository {
    */
   async obtenerPorId(id) {
     return await this.model.findById(id).lean();
-  }
-
-  /**
-   * Busca una habilidad por título exacto.
-   * @param {string} titulo
-   * @returns {Promise<HabilidadGuardada | null>}
-   */
-  async obtenerPorTitulo(titulo) {
-    return await this.model.findOne({ titulo }).lean();
   }
 
   /**

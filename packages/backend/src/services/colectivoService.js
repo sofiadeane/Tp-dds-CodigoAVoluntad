@@ -33,7 +33,8 @@ export class ColectivoService {
    * @param {Id[]} [proyectos]
    * @param {object[]} [redesSociales] Redes sin validar, tal como llegan en el body.
    * @returns {Promise<Colectivo>} El colectivo con el `id` asignado y sin `denuncias`.
-   * @throws {AppError} 400 si alguna red social es inválida; 409 si ya existe ese nombre.
+   * @throws {AppError} 400 si alguna red social es inválida; 409 si ya existe ese nombre o si
+   *   la cuenta ya registró un colectivo.
    */
   async crearColectivo(
     nombre,

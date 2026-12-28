@@ -67,7 +67,8 @@ export class PersonaColaboradoraService {
    * @param {string | null} [foto] URL de la foto de perfil.
    * @param {string | null} [sitioWeb]
    * @returns {Promise<PersonaColaboradora>} La persona con el `id` asignado.
-   * @throws {AppError} 400 si algún código de habilidad no existe o las redes son inválidas.
+   * @throws {AppError} 400 si algún código de habilidad no existe o las redes son inválidas;
+   *   409 si la cuenta ya registró una colaboradora.
    */
   async crearPersonaColaboradora(
     nombreFantasia,

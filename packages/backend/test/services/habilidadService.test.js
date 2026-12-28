@@ -40,23 +40,17 @@ describe("HabilidadService", () => {
       expect(await HabilidadModel.countDocuments()).toBe(1);
     });
 
-    // BUG: crearHabilidad solo busca duplicados por título, pero el índice único es por código.
-    // Dos títulos distintos con el mismo código ("Node JS" y "node-js" → "node_js") pasan el chequeo
-    // y el save explota con un E11000 de Mongo (un error que no es AppError, termina en 500).
-    test.failing(
-      "rechaza con 409 una habilidad cuyo título genera un código ya existente",
-      async () => {
-        // Preparación
-        await habilidadService.crearHabilidad("Node JS", "Backend");
+    test("rechaza con 409 una habilidad cuyo título genera un código ya existente", async () => {
+      // Preparación
+      await habilidadService.crearHabilidad("Node JS", "Backend");
 
-        // Ejecución y Validación
-        await esperarAppError(
-          habilidadService.crearHabilidad("node-js", "Backend"),
-          ErrorCatalog.HABILIDAD_YA_EXISTE,
-          409,
-        );
-      },
-    );
+      // Ejecución y Validación
+      await esperarAppError(
+        habilidadService.crearHabilidad("node-js", "Backend"),
+        ErrorCatalog.HABILIDAD_YA_EXISTE,
+        409,
+      );
+    });
   });
 
   describe("obtenerHabilidades", () => {

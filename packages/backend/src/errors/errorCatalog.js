@@ -167,7 +167,7 @@ const ErrorCatalog = {
 
   HABILIDAD_YA_EXISTE: {
     code: "ERR-CSR-206",
-    message: (id) => `Ya existe una habilidad con ese título y descripción, y su id es: ${id}`,
+    message: (id) => `Ya existe una habilidad con ese título o uno equivalente, y su id es: ${id}`,
   },
 
   HABILIDADES_INEXISTENTES_GENERICO: {
@@ -224,6 +224,11 @@ const ErrorCatalog = {
   COLECTIVO_YA_DADO_DE_BAJA: {
     code: "ERR-EST-309",
     message: (id) => `El colectivo ${id} ya fue dado de baja`,
+  },
+
+  COLECTIVO_CUENTA_YA_REGISTRADA: {
+    code: "ERR-CSR-310",
+    message: "Esta cuenta ya se usó para registrar un colectivo",
   },
 
   // =========================
@@ -289,6 +294,11 @@ const ErrorCatalog = {
   COLABORADORA_YA_DADA_DE_BAJA: {
     code: "ERR-EST-408",
     message: (id) => `La persona colaboradora ${id} ya fue dada de baja`,
+  },
+
+  COLABORADORA_CUENTA_YA_REGISTRADA: {
+    code: "ERR-CSR-412",
+    message: "Esta cuenta ya se usó para registrar una persona colaboradora",
   },
 
   // =========================

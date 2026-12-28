@@ -30,8 +30,10 @@ const colaboradoraValida = (cambios = {}) => ({
  * La respuesta trae además `auth`: el header para actuar después como esa colaboradora.
  * @param {object} [body]
  */
-const crearColaboradora = async (body = colaboradoraValida()) => {
-  const auth = authSinCuenta(randomUUID());
+const crearColaboradora = async (
+  body = colaboradoraValida(),
+  auth = authSinCuenta(randomUUID()),
+) => {
   const respuesta = await request(app).post("/colaboradoras").set(auth).send(body);
   return Object.assign(respuesta, { auth });
 };
@@ -171,6 +173,32 @@ describe("Colaboradoras (HTTP)", () => {
       // Validación
       expect(respuesta.status).toBe(400);
       expect(respuesta.body.code).toBe(ErrorCatalog.CAPTCHA_REQUERIDO.code);
+    });
+
+    test("responde 409 si la cuenta ya registró una colaboradora", async () => {
+      // Preparación
+      const { auth } = await crearColaboradora();
+
+      // Ejecución
+      const respuesta = await crearColaboradora(colaboradoraValida({ git: "github:otra" }), auth);
+
+      // Validación
+      expect(respuesta.status).toBe(409);
+      expect(respuesta.body.code).toBe(ErrorCatalog.COLABORADORA_CUENTA_YA_REGISTRADA.code);
+    });
+
+    test("si la misma cuenta manda dos altas a la vez, crea una sola colaboradora", async () => {
+      // Preparación
+      const auth = authSinCuenta(randomUUID());
+
+      // Ejecución
+      const respuestas = await Promise.all([
+        crearColaboradora(colaboradoraValida(), auth),
+        crearColaboradora(colaboradoraValida(), auth),
+      ]);
+
+      // Validación
+      expect(respuestas.map((r) => r.status).sort()).toEqual([201, 409]);
     });
 
     test("responde 400 si la lista de habilidades está vacía", async () => {

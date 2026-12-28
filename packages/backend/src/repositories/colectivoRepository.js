@@ -1,5 +1,8 @@
 import mongoose from "mongoose";
+import { AppError } from "../errors/appError.js";
+import ErrorCatalog from "../errors/errorCatalog.js";
 import { ColectivoModel } from "../schemas/colectivoSchema.js";
+import { esClaveDuplicada } from "./claveDuplicada.js";
 import { paginar } from "./paginar.js";
 
 /** @typedef {import("../types.js").Id} Id */
@@ -24,10 +27,16 @@ export class ColectivoRepository {
    * Guarda un colectivo nuevo.
    * @param {Colectivo} colectivo
    * @returns {Promise<import("mongoose").Document & ColectivoGuardado>} El documento de mongoose (sin lean).
+   * @throws {AppError} 409 si esa cuenta de Keycloak ya registró un colectivo (aunque esté de baja).
    */
   async guardar(colectivo) {
-    const nuevoColectivo = new this.model(colectivo);
-    return await nuevoColectivo.save();
+    try {
+      const nuevoColectivo = new this.model(colectivo);
+      return await nuevoColectivo.save();
+    } catch (error) {
+      if (!esClaveDuplicada(error, "keycloackId")) throw error;
+      throw new AppError(ErrorCatalog.COLECTIVO_CUENTA_YA_REGISTRADA, 409);
+    }
   }
 
   /**

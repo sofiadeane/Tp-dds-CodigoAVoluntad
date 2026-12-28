@@ -54,11 +54,10 @@ describe("Habilidades (HTTP)", () => {
       expect(respuesta.body.code).toBe(ErrorCatalog.HABILIDAD_YA_EXISTE.code);
     });
 
-    // BUG: el chequeo de duplicados es por título, pero el índice único es por código. Un título
-    // distinto con el mismo código (snake_case) termina en un E11000 de Mongo y responde 500.
-    test.failing("responde 409 si el título genera un código ya existente", async () => {
+    // Los dos títulos dan el código "node_js", que es lo que tiene que ser único
+    test("responde 409 si el título genera un código ya existente, y dice cuál es", async () => {
       // Preparación
-      await crearHabilidad({ titulo: "Node JS", descripcion: "Backend" });
+      const existente = await crearHabilidad({ titulo: "Node JS", descripcion: "Backend" });
 
       // Ejecución
       const respuesta = await crearHabilidad({ titulo: "node-js", descripcion: "Backend" });
@@ -66,6 +65,18 @@ describe("Habilidades (HTTP)", () => {
       // Validación
       expect(respuesta.status).toBe(409);
       expect(respuesta.body.code).toBe(ErrorCatalog.HABILIDAD_YA_EXISTE.code);
+      expect(respuesta.body.message).toContain(existente.body.id);
+    });
+
+    test("si llegan dos iguales a la vez, crea una sola y la otra recibe 409", async () => {
+      // Ejecución
+      const respuestas = await Promise.all([
+        crearHabilidad({ titulo: "Node", descripcion: "Backend" }),
+        crearHabilidad({ titulo: "Node", descripcion: "Backend" }),
+      ]);
+
+      // Validación
+      expect(respuestas.map((r) => r.status).sort()).toEqual([201, 409]);
     });
   });
 
